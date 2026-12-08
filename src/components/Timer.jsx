@@ -6,7 +6,7 @@
  * progress bar, control buttons, and cycle information based on the timer settings and state
  * variables.
  */
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useTimerSettings } from '../contexts/TimerSettingsContext'
 import ControlButton from './ControlButton'
 import CircularProgress from './CircularProgress'
@@ -23,6 +23,10 @@ const Timer = () => {
     const [timeLeft, setTimeLeft] = useState(workMinutes)
     const [cycle, setCycle] = useState('work')
     const [cyclesCompleted, setCyclesCompleted] = useState(0)
+
+    const timeLeftRef = useRef(timeLeft)
+    timeLeftRef.current = timeLeft
+    const timerExpired = timeLeft <= 0
 
     const totalTime = cycle === 'work' ? workMinutes : cycle === 'shortBreak' ? shortBreakMinutes : longBreakMinutes
     const progress = (timeLeft / totalTime) * 100
@@ -82,29 +86,33 @@ const Timer = () => {
 
         if (!isActive) {
             setTimeLeft(workMinutes)
+            return
         }
 
-        let interval = null
-
-        if (isActive && timeLeft > 0) {
-            if (!hasStarted) {
-                updateProgressClass("progress-work")
-                setHasStarted(true)
-            }
-            interval = setInterval(() => {
-                setTimeLeft((timeLeft) => timeLeft - 1)
-            }, 1000)
-        } else if (!isActive && timeLeft > 0) {
-            clearInterval(interval)
-        } else if (timeLeft === 0) {
-            clearInterval(interval)
-            nextCycle()
-            const audio = new Audio(soundFile);
-            audio.play();
+        if (!hasStarted) {
+            updateProgressClass("progress-work")
+            setHasStarted(true)
         }
+
+        if (timeLeft <= 0) {
+            return
+        }
+
+        const endTime = Date.now() + timeLeftRef.current * 1000
+        const interval = setInterval(() => {
+            setTimeLeft(Math.max(0, Math.ceil((endTime - Date.now()) / 1000)))
+        }, 250)
 
         return () => clearInterval(interval)
-    }, [workMinutes, isActive, timeLeft, hasStarted])
+    }, [workMinutes, isActive, hasStarted, cycle, cyclesCompleted, timerExpired])
+
+    useEffect(() => {
+        if (isActive && hasStarted && timeLeft === 0) {
+            nextCycle()
+            const audio = new Audio(soundFile)
+            audio.play()
+        }
+    }, [timeLeft, isActive, hasStarted])
 
     /**
      * The function `toggleTimer` toggles the value of `isActive` in a React component.
