@@ -11,6 +11,7 @@ import { useTimerSettings } from '../contexts/TimerSettingsContext'
 import ControlButton from './ControlButton'
 import CircularProgress from './CircularProgress'
 import soundFile from '../assets/click.mp3'
+import finishFile from '../assets/finish.wav'
 
 const Timer = () => {
     const { settings, isActive, setIsActive, hasStarted, setHasStarted } = useTimerSettings()
@@ -108,8 +109,9 @@ const Timer = () => {
 
     useEffect(() => {
         if (isActive && hasStarted && timeLeft === 0) {
+            const finished = cycle === 'longBreak' && cyclesCompleted >= numberOfCycles
             nextCycle()
-            const audio = new Audio(soundFile)
+            const audio = new Audio(finished ? finishFile : soundFile)
             audio.play()
         }
     }, [timeLeft, isActive, hasStarted])
@@ -143,7 +145,7 @@ const Timer = () => {
      */
     const formatTime = () => {
         const minutes = Math.floor(timeLeft / 60)
-        const seconds = timeLeft % 60
+        const seconds = Math.floor(timeLeft % 60)
         return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`
     }
 
