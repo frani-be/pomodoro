@@ -7,8 +7,8 @@
 
 import PropTypes from 'prop-types'
 
-const ControlButton = ({ text, onClick, disabled, buttonType, label }) => {
-    const buttonClass = `btn btn-${buttonType} shadow-sm`
+const ControlButton = ({ text, onClick, disabled, buttonType, label, size }) => {
+    const buttonClass = `btn btn-${buttonType}${size ? ` btn-${size}` : ''} shadow-sm`
 
     return (
         <button onClick={onClick} disabled={disabled} className={buttonClass} aria-label={label}>
@@ -25,4 +25,5 @@ ControlButton.propTypes = {
     disabled: PropTypes.bool,
     buttonType: PropTypes.string,
     label: PropTypes.string,
+    size: PropTypes.string,
 }

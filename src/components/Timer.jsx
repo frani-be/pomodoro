@@ -170,21 +170,26 @@ const Timer = () => {
 
     return (
         <>
-            <h2>Timer</h2>
-
-            <div className="position-relative d-inline-block" id="progress">
+            <div className="position-relative d-inline-block pulse-once" id="progress" key={cycle}>
                 <CircularProgress size={300} progress={progress} />
                 <div className="position-absolute top-50 start-50 translate-middle text-center">
-                    <span className='fs-1 font-monospace' data-test="timer-value">{formatTime()}</span>
-                    <h3 className="fs-5" aria-live="polite">{hasStarted === true ? (cycle === 'work' ? 'Work Time' : (cycle === 'shortBreak' ? 'Short Break' : 'Long Break')) : "Ready to start"}</h3>
+                    <span className='timer-digits font-monospace' data-test="timer-value">{formatTime()}</span>
+                    <h3 className={`fs-6 mt-2 ${hasStarted ? `badge cycle-badge cycle-badge-${cycle}` : ''}`} aria-live="polite">{hasStarted === true ? (cycle === 'work' ? 'Work Time' : (cycle === 'shortBreak' ? 'Short Break' : 'Long Break')) : "Ready to start"}</h3>
                 </div>
             </div>
 
-            <h4>Cycles: {cyclesCompleted + '/' + numberOfCycles}</h4>
+            <h4 className="d-flex align-items-center gap-2">
+                <span className="visually-hidden">{'Cycles: ' + cyclesCompleted + '/' + numberOfCycles}</span>
+                <span aria-hidden="true" className="cycle-dots">
+                    {Array.from({ length: numberOfCycles }, (_, i) => (
+                        <span key={i} className={`cycle-dot${i < cyclesCompleted ? ' filled' : ''}`} />
+                    ))}
+                </span>
+            </h4>
 
-            <div className="d-flex justify-content-start gap-3">
-                <ControlButton text={isActive ? 'Pause' : 'Play'} onClick={toggleTimer} disabled={false} buttonType="primary" label={isActive ? 'Pause timer' : 'Play timer'} />
-                <ControlButton text='Restart' onClick={restartTimer} disabled={false} buttonType="danger" label="Restart timer" />
+            <div className="d-flex justify-content-center align-items-center gap-3">
+                <ControlButton text={isActive ? 'Pause' : 'Play'} onClick={toggleTimer} disabled={false} buttonType="primary" size="lg" label={isActive ? 'Pause timer' : 'Play timer'} />
+                <ControlButton text='Restart' onClick={restartTimer} disabled={false} buttonType="outline-danger" size="sm" label="Restart timer" />
             </div>
         </>
     )

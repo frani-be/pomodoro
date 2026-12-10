@@ -12,9 +12,12 @@ import PropTypes from 'prop-types'
 const CircularProgress = ({ size, progress }) => {
   const strokeDasharray = 2 * Math.PI * 58
   const strokeDashoffset = strokeDasharray + (strokeDasharray * progress) / 100
+  const tipAngle = ((1 - progress / 100) * 360 - 90) * (Math.PI / 180)
+  const tipX = 60 + 58 * Math.cos(tipAngle)
+  const tipY = 60 + 58 * Math.sin(tipAngle)
 
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" role="timer" className="svg-shadow-sm">
+    <svg width={size} height={size} viewBox="0 0 120 120" role="timer" className="svg-shadow-sm progress-svg">
       <circle
         cx="60"
         cy="60"
@@ -35,6 +38,7 @@ const CircularProgress = ({ size, progress }) => {
         strokeDashoffset={strokeDashoffset}
         strokeLinecap="round"
       />
+      <circle cx={tipX} cy={tipY} r="4.5" className="progress-tip" />
     </svg>
   )
 }
