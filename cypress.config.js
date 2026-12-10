@@ -18,7 +18,7 @@ async function setupNodeEvents(on, config) {
 
 export default defineConfig({
   e2e: {
-    baseUrl: "https://frani-be.github.io/neuralclocks-pomodoro/",
+    baseUrl: "http://localhost:5173",
     specPattern: "**/*.feature",
     supportFile: false,
     video: true,

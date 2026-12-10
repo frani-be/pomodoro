@@ -4,7 +4,8 @@
  * @returns The `Checkbox` component is being returned. It is a functional component that renders a
  * checkbox input with a label, using the props `label`, `checked`, `onChange`, and `disabled`.
  */
-import React from 'react'
+
+import PropTypes from 'prop-types'
 
 const Checkbox = ({ label, checked, onChange, disabled }) => {
     return (
@@ -18,3 +19,10 @@ const Checkbox = ({ label, checked, onChange, disabled }) => {
 }
 
 export default Checkbox
+
+Checkbox.propTypes = {
+    label: PropTypes.string.isRequired,
+    checked: PropTypes.bool,
+    onChange: PropTypes.func,
+    disabled: PropTypes.bool,
+}

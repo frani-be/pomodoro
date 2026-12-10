@@ -6,7 +6,8 @@
  * background and another animated circle representing the progress. The progress of the animated
  * circle is determined by the `progress` prop passed to the component.
  */
-import React from 'react'
+
+import PropTypes from 'prop-types'
 
 const CircularProgress = ({ size, progress }) => {
   const strokeDasharray = 2 * Math.PI * 58
@@ -39,3 +40,8 @@ const CircularProgress = ({ size, progress }) => {
 }
 
 export default CircularProgress
+
+CircularProgress.propTypes = {
+    size: PropTypes.number,
+    progress: PropTypes.number,
+}

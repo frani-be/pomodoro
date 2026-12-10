@@ -5,7 +5,6 @@
  * timer durations, number of cycles, and autoplay option, along with a button to reset settings to
  * default.
  */
-import React from 'react'
 import { useTimerSettings } from '../contexts/TimerSettingsContext'
 import RangeInput from './RangeInput'
 import NumberInput from './NumberInput'

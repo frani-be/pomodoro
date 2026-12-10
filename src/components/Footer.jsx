@@ -2,7 +2,6 @@
  * Footer component that displays the development credit
  * @returns The Footer component with a link to the developer's website
  */
-import React from 'react'
 
 const Footer = () => {
     return (

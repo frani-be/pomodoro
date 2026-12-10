@@ -1,10 +1,12 @@
 /**
  * This code snippet is creating a React context for managing timer settings in a React application.
  */
-import React, { createContext, useState, useContext } from 'react'
+import { createContext, useState, useContext } from 'react'
+import PropTypes from 'prop-types'
 
 const TimerSettingsContext = createContext()
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTimerSettings = () => useContext(TimerSettingsContext)
 
 export const TimerSettingsProvider = ({ children }) => {
@@ -65,4 +67,8 @@ export const TimerSettingsProvider = ({ children }) => {
             {children}
         </TimerSettingsContext.Provider>
     )
+}
+
+TimerSettingsProvider.propTypes = {
+    children: PropTypes.node.isRequired,
 }

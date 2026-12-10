@@ -6,7 +6,8 @@
  * handlers for onChange and onFocus, and it can be disabled based on the disabled prop passed to the
  * component.
  */
-import React from 'react'
+
+import PropTypes from 'prop-types'
 
 const NumberInput = ({ label, value, onChange, disabled }) => {
     
@@ -39,3 +40,10 @@ const NumberInput = ({ label, value, onChange, disabled }) => {
 }
 
 export default NumberInput
+
+NumberInput.propTypes = {
+    label: PropTypes.string,
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    onChange: PropTypes.func,
+    disabled: PropTypes.bool,
+}

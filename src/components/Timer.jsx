@@ -6,12 +6,20 @@
  * progress bar, control buttons, and cycle information based on the timer settings and state
  * variables.
  */
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTimerSettings } from '../contexts/TimerSettingsContext'
 import ControlButton from './ControlButton'
 import CircularProgress from './CircularProgress'
 import soundFile from '../assets/click.mp3'
 import finishFile from '../assets/finish.wav'
+
+let timerWorker = null
+const getTimerWorker = () => {
+    if (!timerWorker) {
+        timerWorker = new Worker(new URL('../timerWorker.js', import.meta.url), { type: 'module' })
+    }
+    return timerWorker
+}
 
 const Timer = () => {
     const { settings, isActive, setIsActive, hasStarted, setHasStarted } = useTimerSettings()
@@ -33,16 +41,6 @@ const Timer = () => {
     const progress = (timeLeft / totalTime) * 100
 
     /**
-    * The code snippet you provided is defining a function `updateProgressClass` that is intended to
-    * update the CSS class of the `body` element based on the `newClass` parameter passed to it. 
-    */
-    const updateProgressClass = (newClass) => {
-        const classesToRemove = ["progress-work", "progress-short-break", "progress-long-break", "progress-default"]
-        document.body.classList.remove(...classesToRemove)
-        document.body.classList.add(newClass)
-    }
-
-    /**
      * The `nextCycle` function in JavaScript React manages the progression of work, short breaks, and
      * long breaks based on the number of cycles completed and user settings.
      */
@@ -53,24 +51,17 @@ const Timer = () => {
             if (newCyclesCompleted % numberOfCycles === 0) {
                 setCycle('longBreak')
                 setTimeLeft(longBreakMinutes)
-                updateProgressClass("progress-long-break")
             } else {
                 setCycle('shortBreak')
                 setTimeLeft(shortBreakMinutes)
-                updateProgressClass("progress-short-break")
             }
         } else {
             setCycle('work')
             setTimeLeft(workMinutes)
-            updateProgressClass("progress-work")
         }
 
         if (cyclesCompleted < numberOfCycles) {
-            if (settings.autoplay) {
-                setIsActive(true)
-            } else {
-                setIsActive(!isActive)
-            }
+            setIsActive(settings.autoplay)
         } else {
             restartTimer()
         }
@@ -91,7 +82,6 @@ const Timer = () => {
         }
 
         if (!hasStarted) {
-            updateProgressClass("progress-work")
             setHasStarted(true)
         }
 
@@ -100,11 +90,24 @@ const Timer = () => {
         }
 
         const endTime = Date.now() + timeLeftRef.current * 1000
-        const interval = setInterval(() => {
+        const tick = () => {
             setTimeLeft(Math.max(0, Math.ceil((endTime - Date.now()) / 1000)))
-        }, 250)
+        }
 
+        if (typeof Worker !== 'undefined') {
+            const worker = getTimerWorker()
+            worker.addEventListener('message', tick)
+            worker.postMessage('start')
+            return () => {
+                worker.postMessage('stop')
+                worker.removeEventListener('message', tick)
+            }
+        }
+
+        const interval = setInterval(tick, 250)
         return () => clearInterval(interval)
+        // timeLeft is read through timeLeftRef so the interval is not recreated on every tick
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [workMinutes, isActive, hasStarted, cycle, cyclesCompleted, timerExpired])
 
     useEffect(() => {
@@ -114,7 +117,24 @@ const Timer = () => {
             const audio = new Audio(finished ? finishFile : soundFile)
             audio.play()
         }
+        // nextCycle and the cycle state are only needed when the countdown reaches zero
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [timeLeft, isActive, hasStarted])
+
+    useEffect(() => {
+        const progressClasses = ["progress-work", "progress-short-break", "progress-long-break", "progress-default"]
+        const currentClass = !hasStarted
+            ? "progress-default"
+            : cycle === 'work' ? "progress-work" : cycle === 'shortBreak' ? "progress-short-break" : "progress-long-break"
+        document.body.classList.remove(...progressClasses)
+        document.body.classList.add(currentClass)
+        return () => document.body.classList.remove(...progressClasses)
+    }, [cycle, hasStarted])
+
+    useEffect(() => {
+        document.title = hasStarted ? `${formatTime()} - Pomodoro Timer` : 'Pomodoro Timer'
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [timeLeft, hasStarted])
 
     /**
      * The function `toggleTimer` toggles the value of `isActive` in a React component.
@@ -133,7 +153,6 @@ const Timer = () => {
         setHasStarted(false)
         setCycle('work')
         setCyclesCompleted(0)
-        updateProgressClass("progress-default")
     }
 
     /**
@@ -157,7 +176,7 @@ const Timer = () => {
                 <CircularProgress size={300} progress={progress} />
                 <div className="position-absolute top-50 start-50 translate-middle text-center">
                     <span className='fs-1 font-monospace' data-test="timer-value">{formatTime()}</span>
-                    <h3 className="fs-5">{hasStarted === true ? (cycle === 'work' ? 'Work Time' : (cycle === 'shortBreak' ? 'Short Break' : 'Long Break')) : "Ready to start"}</h3>
+                    <h3 className="fs-5" aria-live="polite">{hasStarted === true ? (cycle === 'work' ? 'Work Time' : (cycle === 'shortBreak' ? 'Short Break' : 'Long Break')) : "Ready to start"}</h3>
                 </div>
             </div>
 

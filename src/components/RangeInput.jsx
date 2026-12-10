@@ -10,7 +10,8 @@
  * The `--track-fg-width': `${value * 100 / 60}%` is setting a custom CSS variable `--track-fg-width` for the range input element. 
  * This CSS variable is used to dynamically adjust the width of the foreground track of the range input based on the selected value.
  */
-import React from 'react'
+
+import PropTypes from 'prop-types'
 
 const RangeInput = ({ label, value, onChange, disabled, inputFor }) => {
     const handleSliderChange = (event) => {
@@ -29,3 +30,11 @@ const RangeInput = ({ label, value, onChange, disabled, inputFor }) => {
 }
 
 export default RangeInput
+
+RangeInput.propTypes = {
+    label: PropTypes.string,
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    onChange: PropTypes.func,
+    disabled: PropTypes.bool,
+    inputFor: PropTypes.string,
+}
