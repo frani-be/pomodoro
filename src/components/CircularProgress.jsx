@@ -17,7 +17,7 @@ const CircularProgress = ({ size, progress }) => {
   const tipY = 60 + 58 * Math.sin(tipAngle)
 
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" role="timer" className="svg-shadow-sm progress-svg">
+    <svg width={size} height={size} viewBox="-5 -5 130 130" role="timer" className="svg-shadow-sm progress-svg">
       <circle
         cx="60"
         cy="60"
