@@ -12,7 +12,7 @@ const Footer = () => {
                     href="https://frani.be/" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-decoration-none"
+                   
                 >
                     frani.be
                 </a>
